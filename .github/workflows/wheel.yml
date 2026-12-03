@@ -30,7 +30,7 @@ jobs:
           - os-arch: "manylinux_x86_64"
             os: "ubuntu-24.04"
           - os-arch: "manylinux_aarch64"
-            os: "ubuntu-24.04"
+            os: "ubuntu-24.04-arm"
           - os-arch: "win_amd64"
             os: "windows-2022"
           - os-arch: "macosx_x86_64"
@@ -41,7 +41,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       CIBW_BUILD: ${{ matrix.cibw-python }}-${{ matrix.os-arch }}
-      CIBW_ARCHS_LINUX: "x86_64 aarch64"
       CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
       CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28
       PYTHON: ${{ matrix.python-version }}
@@ -56,12 +55,6 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-
-      - name: Setup QEMU for aarch64 wheel build
-        if: ${{ matrix.os-arch == 'manylinux_aarch64' }}
-        uses: docker/setup-qemu-action@v4
-        with:
-          platforms: arm64
 
       - name: Install Python dependencies
         run: python -m pip install cibuildwheel twine
