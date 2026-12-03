@@ -824,7 +824,7 @@ PYBIND11_MODULE(qulacs_core, m) {
     py::class_<QuantumGate_CP, QuantumGateBase>(m, "QuantumGate_CP")
         .def(
             "get_gate_list",
-            [](QuantumGate_CPTP& gate_cp) {
+            [](QuantumGate_CP& gate_cp) {
                 py::list ret;
                 for (auto* g : gate_cp.get_gate_list()) {
                     ret.append(py::cast(
