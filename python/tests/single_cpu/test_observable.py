@@ -1,9 +1,45 @@
 import numpy as np
 
-from qulacs import GeneralQuantumOperator, Observable
+from qulacs import GeneralQuantumOperator, Observable, PauliOperator
 
 
 class TestObservable:
+    def test_add_general_quantum_operators_with_repeated_terms(self) -> None:
+        a = GeneralQuantumOperator(1)
+        a.add_operator(1, "Z 0")
+        a.add_operator(2, "Z 0")
+        b = GeneralQuantumOperator(1)
+        b.add_operator(2, "X 0")
+        b.add_operator(3, "X 0")
+        b.add_operator(4, "Z 0")
+        a_matrix = a.get_matrix().toarray()
+        b_matrix = b.get_matrix().toarray()
+        expected = np.array([[7, 5], [5, -7]], dtype=np.complex128)
+
+        np.testing.assert_allclose((a + b).get_matrix().toarray(), expected)
+        np.testing.assert_allclose((b + a).get_matrix().toarray(), expected)
+        np.testing.assert_allclose(a.get_matrix().toarray(), a_matrix)
+        np.testing.assert_allclose(b.get_matrix().toarray(), b_matrix)
+
+        pauli = PauliOperator("Z 0", 4)
+        pauli_expected = np.array([[7, 0], [0, -7]], dtype=np.complex128)
+        np.testing.assert_allclose((a + pauli).get_matrix().toarray(), pauli_expected)
+        pauli_sum = a.copy()
+        pauli_sum += pauli
+        np.testing.assert_allclose(pauli_sum.get_matrix().toarray(), pauli_expected)
+
+        np.testing.assert_allclose((a + a).get_matrix().toarray(), 2 * a_matrix)
+        self_sum = a.copy()
+        self_sum += self_sum
+        np.testing.assert_allclose(self_sum.get_matrix().toarray(), 2 * a_matrix)
+
+        reverse_sum = b.copy()
+        reverse_sum += a
+        np.testing.assert_allclose(reverse_sum.get_matrix().toarray(), expected)
+        a += b
+        np.testing.assert_allclose(a.get_matrix().toarray(), expected)
+        np.testing.assert_allclose(b.get_matrix().toarray(), b_matrix)
+
     def test_get_matrix_from_observable(self) -> None:
         n_qubits = 3
         obs = Observable(n_qubits)
