@@ -47,19 +47,7 @@ ParametricQuantumCircuit::ParametricQuantumCircuit(UINT qubit_count_)
 ParametricQuantumCircuit* ParametricQuantumCircuit::copy() const {
     ParametricQuantumCircuit* new_circuit =
         new ParametricQuantumCircuit(this->qubit_count);
-    std::vector<bool> is_parametric_gate(this->_gate_list.size(), false);
-    for (UINT parametric_gate_pos : this->_parametric_gate_position) {
-        is_parametric_gate[parametric_gate_pos] = true;
-    }
-    for (UINT gate_pos = 0; gate_pos < this->gate_list.size(); gate_pos++) {
-        if (is_parametric_gate[gate_pos]) {
-            new_circuit->add_parametric_gate(
-                (QuantumGate_SingleParameter*)this->gate_list[gate_pos]
-                    ->copy());
-        } else {
-            new_circuit->add_gate(this->gate_list[gate_pos]->copy());
-        }
-    }
+    new_circuit->merge_circuit(this);
     return new_circuit;
 }
 
