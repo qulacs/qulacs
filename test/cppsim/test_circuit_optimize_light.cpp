@@ -370,3 +370,29 @@ TEST(CircuitTest, FusedSWAPregression1) {
     ASSERT_STATE_NEAR(ref_state, opt_state, eps);
     delete opt_circuit;
 }
+
+// Regression test for #744.
+// Swap insertion rebuilds every gate with
+// create_gate_whose_qubit_indices_are_replaced, which used to free the
+// PauliOperator that the new gate owns.
+TEST(CircuitTest, CircuitOptimizeLightSwapInsertionPauliGates) {
+    const UINT n = 3;
+
+    QuantumState state(n), test_state(n);
+    state.set_Haar_random_state();
+    test_state.load(&state);
+    QuantumCircuit circuit(n);
+
+    circuit.add_H_gate(0);
+    circuit.add_multi_Pauli_gate({0, 1}, {1, 3});
+    circuit.add_multi_Pauli_rotation_gate({1, 2}, {3, 2}, 0.3);
+
+    QuantumCircuit* copy_circuit = circuit.copy();
+    QuantumCircuitOptimizer qco;
+    qco.optimize_light(copy_circuit, 1);
+    circuit.update_quantum_state(&test_state);
+    copy_circuit->update_quantum_state(&state);
+
+    ASSERT_STATE_NEAR(state, test_state, eps);
+    delete copy_circuit;
+}
