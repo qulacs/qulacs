@@ -126,7 +126,7 @@ TEST(StateTest_multicpu, SamplingComputationalBasis) {
 
 TEST(StateTest_multicpu, SamplingSuperpositionState) {
     const UINT n = 10;
-    const UINT nshot = 1024;
+    const UINT nshot = 16384;
     QuantumState state(n, true);
     state.set_computational_basis(0);
     for (ITYPE i = 1; i <= 4; ++i) {
