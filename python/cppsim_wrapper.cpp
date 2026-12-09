@@ -83,8 +83,10 @@ PYBIND11_MODULE(qulacs_core, m) {
             py::is_operator())
         .def(py::self *= py::self)
         .def(
-            "__IMUL__",
-            [](PauliOperator& a, std::complex<double>& b) { return a *= b; },
+            "__imul__",
+            [](PauliOperator& a, std::complex<double>& b) -> PauliOperator& {
+                return a *= b;
+            },
             py::is_operator());
 
     py::class_<GeneralQuantumOperator>(m, "GeneralQuantumOperator")
@@ -179,10 +181,9 @@ PYBIND11_MODULE(qulacs_core, m) {
             py::is_operator())
         .def(py::self += py::self)
         .def(
-            "__IADD__",
-            [](GeneralQuantumOperator& a, const PauliOperator& b) {
-                return a += b;
-            },
+            "__iadd__",
+            [](GeneralQuantumOperator& a, const PauliOperator& b)
+                -> GeneralQuantumOperator& { return a += b; },
             py::is_operator())
         .def(py::self - py::self)
         .def(
@@ -193,10 +194,9 @@ PYBIND11_MODULE(qulacs_core, m) {
             py::is_operator())
         .def(py::self -= py::self)
         .def(
-            "__ISUB__",
-            [](GeneralQuantumOperator& a, const PauliOperator& b) {
-                return a -= b;
-            },
+            "__isub__",
+            [](GeneralQuantumOperator& a, const PauliOperator& b)
+                -> GeneralQuantumOperator& { return a -= b; },
             py::is_operator())
         .def(py::self * py::self)
         .def(
@@ -213,16 +213,14 @@ PYBIND11_MODULE(qulacs_core, m) {
             py::is_operator())
         .def(py::self *= py::self)
         .def(
-            "__IMUL__",
-            [](GeneralQuantumOperator& a, const PauliOperator& b) {
-                return a *= b;
-            },
+            "__imul__",
+            [](GeneralQuantumOperator& a, const PauliOperator& b)
+                -> GeneralQuantumOperator& { return a *= b; },
             py::is_operator())
         .def(
-            "__IMUL__",
-            [](GeneralQuantumOperator& a, std::complex<double>& b) {
-                return a *= b;
-            },
+            "__imul__",
+            [](GeneralQuantumOperator& a, std::complex<double>& b)
+                -> GeneralQuantumOperator& { return a *= b; },
             py::is_operator());
     auto mquantum_operator = m.def_submodule("quantum_operator");
     mquantum_operator.def("create_quantum_operator_from_openfermion_file",
