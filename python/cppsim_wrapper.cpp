@@ -776,7 +776,7 @@ PYBIND11_MODULE(qulacs_core, m) {
             "get coef_list")
         .def(
             "get_gate_list",
-            [](QuantumGate_Probabilistic& gate_linear) {
+            [](QuantumGate_LinearCombination& gate_linear) {
                 py::list ret;
                 for (auto* g : gate_linear.get_gate_list()) {
                     ret.append(py::cast(
