@@ -692,3 +692,35 @@ TEST(gate_to_general_quantum_operatorTest, XYgate) {
     delete random_gate;
     delete GQO_ret;
 }
+
+TEST(GeneralQuantumOperatorTest, AddPauliWithRepeatedLeftTerms) {
+    GeneralQuantumOperator op(1);
+    op.add_operator(1., "Z 0");
+    op.add_operator(2., "Z 0");
+    op += PauliOperator("Z 0", 4.);
+    ASSERT_EQ(op.get_term_count(), 2U);
+    ASSERT_NEAR(std::abs(op.get_term(0)->get_coef() - 5.), 0., eps);
+    ASSERT_NEAR(std::abs(op.get_term(1)->get_coef() - 2.), 0., eps);
+}
+
+TEST(GeneralQuantumOperatorTest, SubtractPauliWithRepeatedLeftTerms) {
+    GeneralQuantumOperator op(1);
+    op.add_operator(1., "Z 0");
+    op.add_operator(2., "Z 0");
+    op -= PauliOperator("Z 0", 4.);
+    ASSERT_EQ(op.get_term_count(), 2U);
+    ASSERT_NEAR(std::abs(op.get_term(0)->get_coef() + 3.), 0., eps);
+    ASSERT_NEAR(std::abs(op.get_term(1)->get_coef() - 2.), 0., eps);
+}
+
+TEST(GeneralQuantumOperatorTest, SubtractSelf) {
+    GeneralQuantumOperator op(1);
+    op.add_operator(1., "Z 0");
+    op.add_operator(2., "Z 0");
+    op.add_operator(3., "X 0");
+    op -= op;
+    ASSERT_EQ(op.get_term_count(), 3U);
+    for (UINT i = 0; i < op.get_term_count(); ++i) {
+        ASSERT_NEAR(std::abs(op.get_term(i)->get_coef()), 0., eps);
+    }
+}
