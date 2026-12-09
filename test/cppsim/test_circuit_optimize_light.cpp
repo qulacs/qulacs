@@ -209,6 +209,33 @@ TEST(CircuitTest, CircuitOptimizeLightParametricGateNotSkipped) {
     delete copy_circuit;
 }
 
+// Regression test for #743.
+// mpi_size = 2 makes qubit 2 global, so SWAP gates are inserted and the RZ gate
+// must not be merged. The second CNOT must not be merged across it either.
+TEST(CircuitTest, CircuitOptimizeLightSwapInsertionGateNotSkipped) {
+    const UINT n = 3;
+
+    QuantumState state(n), test_state(n);
+    state.set_Haar_random_state();
+    test_state.load(&state);
+    QuantumCircuit circuit(n);
+
+    circuit.add_H_gate(0);
+    circuit.add_H_gate(2);
+    circuit.add_CNOT_gate(0, 1);
+    circuit.add_RZ_gate(1, 0.3);
+    circuit.add_CNOT_gate(0, 1);
+
+    QuantumCircuit* copy_circuit = circuit.copy();
+    QuantumCircuitOptimizer qco(2);
+    qco.optimize_light(copy_circuit, 1);
+    circuit.update_quantum_state(&test_state);
+    copy_circuit->update_quantum_state(&state);
+
+    ASSERT_STATE_NEAR(state, test_state, eps);
+    delete copy_circuit;
+}
+
 TEST(CircuitTest, RandomCircuitOptimizeLight) {
     const UINT n = 5;
     const UINT dim = 1ULL << n;
