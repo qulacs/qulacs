@@ -36,6 +36,7 @@ from qulacs.gate import (
     Identity,
     IndependentXZNoise,
     Instrument,
+    LinearCombination,
     Measurement,
     ParametricPauliRotation,
     ParametricRX,
@@ -96,6 +97,24 @@ class TestPointerHandling:
             circuit.update_quantum_state(qs)
 
         func2()
+
+    @pytest.mark.parametrize("from_circuit", [False, True])
+    def test_linear_combination_get_gate_list(self, from_circuit: bool) -> None:
+        if from_circuit:
+            circuit = QuantumCircuit(1)
+            circuit.add_gate(LinearCombination([0.5, 0.5], [X(0), Y(0)]))
+            gates = circuit.get_gate(0).get_gate_list()
+            del circuit
+        else:
+            gates = LinearCombination([0.5, 0.5], [X(0), Y(0)]).get_gate_list()
+
+        x_gate, y_gate = gates
+        state = QuantumState(1)
+        x_gate.update_quantum_state(state)
+        np.testing.assert_allclose(state.get_vector(), [0, 1])
+        state.set_zero_state()
+        y_gate.update_quantum_state(state)
+        np.testing.assert_allclose(state.get_vector(), [0, 1j])
 
     def test_circuit_add_gate(self) -> None:
         qc = QuantumCircuit(3)
