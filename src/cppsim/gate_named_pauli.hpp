@@ -146,9 +146,8 @@ public:
         }
         PauliOperator* pauli = new PauliOperator(
             target_index_list, _pauli->get_pauli_id_list(), _pauli->get_coef());
-        auto ret = new ClsPauliGate(pauli);
-        delete pauli;
-        return ret;
+        // the gate takes ownership of pauli
+        return new ClsPauliGate(pauli);
     }
 
     virtual QuantumGateBase* get_inverse() const override { return copy(); }
@@ -297,9 +296,8 @@ public:
         }
         PauliOperator* pauli = new PauliOperator(
             target_index_list, _pauli->get_pauli_id_list(), _pauli->get_coef());
-        auto ret = new ClsPauliRotationGate(_angle, pauli);
-        delete pauli;
-        return ret;
+        // the gate takes ownership of pauli
+        return new ClsPauliRotationGate(_angle, pauli);
     }
 
     virtual ClsPauliRotationGate* get_inverse(void) const override {
