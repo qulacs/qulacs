@@ -617,8 +617,9 @@ PYBIND11_MODULE(qulacs_core, m) {
         .def(
             "get_vector",
             [](const QuantumStateGpu& state) -> Eigen::VectorXcd {
-                Eigen::VectorXcd vec = Eigen::Map<Eigen::VectorXcd>(
-                    state.duplicate_data_cpp(), state.dim);
+                Eigen::VectorXcd vec(state.dim);
+                get_quantum_state_host(state.data(), vec.data(), state.dim,
+                    state.get_cuda_stream(), state.device_number);
                 return vec;
             },
             "Get state vector")
