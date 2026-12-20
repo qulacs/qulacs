@@ -829,7 +829,7 @@ QuantumGateBase* from_ptree(const boost::property_tree::ptree& pt) {
         QuantumState* state = dynamic_cast<QuantumState*>(
             state::from_ptree(pt.get_child("reflection_state")));
         ClsStateReflectionGate* gate = StateReflection(state);
-        free(state);
+        delete state;
         return gate;
     } else if (name == "ProbabilisticGate") {
         std::vector<double> distribution;
@@ -853,7 +853,7 @@ QuantumGateBase* from_ptree(const boost::property_tree::ptree& pt) {
             gate = new QuantumGate_Probabilistic(distribution, gate_list);
         }
         for (QuantumGateBase* gate_option : gate_list) {
-            free(gate_option);
+            delete gate_option;
         }
         return gate;
     } else if (name == "CPTPMapGate") {
@@ -872,7 +872,7 @@ QuantumGateBase* from_ptree(const boost::property_tree::ptree& pt) {
             gate = new QuantumGate_CPTP(gate_list);
         }
         for (QuantumGateBase* gate_option : gate_list) {
-            free(gate_option);
+            delete gate_option;
         }
         return gate;
     } else if (name == "CPMapGate") {
@@ -888,7 +888,7 @@ QuantumGateBase* from_ptree(const boost::property_tree::ptree& pt) {
         QuantumGate_CP* gate = new QuantumGate_CP(gate_list, state_normalize,
             probability_normalize, assign_zero_if_not_matched);
         for (QuantumGateBase* gate_option : gate_list) {
-            free(gate_option);
+            delete gate_option;
         }
         return gate;
     } else if (name == "NoisyEvolutionGate") {
@@ -902,9 +902,9 @@ QuantumGateBase* from_ptree(const boost::property_tree::ptree& pt) {
         double time = pt.get<double>("time");
         double dt = pt.get<double>("dt");
         ClsNoisyEvolution* gate = NoisyEvolution(hamiltonian, c_ops, time, dt);
-        free(hamiltonian);
+        delete hamiltonian;
         for (GeneralQuantumOperator* c_op : c_ops) {
-            free(c_op);
+            delete c_op;
         }
         return gate;
     } else if (name == "NoisyEvolutionFastGate") {
@@ -918,9 +918,9 @@ QuantumGateBase* from_ptree(const boost::property_tree::ptree& pt) {
         double time = pt.get<double>("time");
         ClsNoisyEvolution_fast* gate =
             NoisyEvolution_fast(hamiltonian, c_ops, time);
-        free(hamiltonian);
+        delete hamiltonian;
         for (GeneralQuantumOperator* c_op : c_ops) {
-            free(c_op);
+            delete c_op;
         }
         return gate;
     } else {
