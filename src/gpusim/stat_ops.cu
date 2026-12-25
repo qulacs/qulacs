@@ -156,8 +156,8 @@ __host__ double state_norm_squared_host(
     ITYPE loop_dim = get_loop_dim_of_reduction_function(dim);
     unsigned int max_block_size =
         get_block_size_to_maximize_occupancy(state_norm_squared_gpu);
-    unsigned int block = dim <= max_block_size ? dim : max_block_size;
-    unsigned int grid = (dim + block - 1) / block;
+    unsigned int block = loop_dim <= max_block_size ? loop_dim : max_block_size;
+    unsigned int grid = (loop_dim + block - 1) / block;
 
     state_norm_squared_gpu<<<grid, block, 0, *gpu_stream>>>(
         norm_gpu, state_gpu, dim);
@@ -216,8 +216,8 @@ __host__ double measurement_distribution_entropy_host(
     ITYPE loop_dim = get_loop_dim_of_reduction_function(dim);
     unsigned int max_block_size = get_block_size_to_maximize_occupancy(
         measurement_distribution_entropy_gpu);
-    unsigned int block = dim <= max_block_size ? dim : max_block_size;
-    unsigned int grid = (dim + block - 1) / block;
+    unsigned int block = loop_dim <= max_block_size ? loop_dim : max_block_size;
+    unsigned int grid = (loop_dim + block - 1) / block;
 
     measurement_distribution_entropy_gpu<<<grid, block, 0, *gpu_stream>>>(
         ent_gpu, state_gpu, dim);

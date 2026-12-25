@@ -183,6 +183,31 @@ TEST(StatOperationTest, EntropyTest) {
     }
 }
 
+// norm and entropy of states that need one and several thread blocks
+TEST(StatOperationTest, NormAndEntropySizeTest) {
+    int ngpus = get_num_device();
+    for (int idx = 0; idx < ngpus; ++idx) {
+        for (UINT n : {5, 10, 17}) {
+            const ITYPE dim = 1ULL << n;
+            QuantumStateGpu state(n, idx);
+            state.set_Haar_random_state();
+
+            double squared_norm = 0;
+            double ent = 0;
+            auto ptr = state.duplicate_data_cpp();
+            for (ITYPE i = 0; i < dim; ++i) {
+                double prob = std::norm(ptr[i]);
+                squared_norm += prob;
+                if (prob > 1e-15) ent += -prob * log(prob);
+            }
+            free(ptr);
+
+            ASSERT_NEAR(squared_norm, state.get_squared_norm(), eps);
+            ASSERT_NEAR(ent, state.get_entropy(), eps);
+        }
+    }
+}
+
 // inner product
 TEST(StatOperationTest, InnerProductTest) {
     const UINT n = 6;
