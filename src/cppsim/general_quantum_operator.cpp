@@ -665,14 +665,9 @@ GeneralQuantumOperator GeneralQuantumOperator::operator*(
 
 GeneralQuantumOperator& GeneralQuantumOperator::operator*=(
     const GeneralQuantumOperator& target) {
-    auto this_copy = this->copy();
-    auto terms = this_copy->get_terms();
+    // target may be *this, so keep the old terms alive until the end.
+    auto terms = _operator_list;
     auto target_terms = target.get_terms();
-
-    // initialize (*this) operator to empty.
-    for (auto& term : _operator_list) {
-        delete term;
-    }
     _operator_list.clear();
 
     ITYPE i, j;
@@ -685,21 +680,18 @@ GeneralQuantumOperator& GeneralQuantumOperator::operator*=(
             *this += product;
         }
     }
-    delete this_copy;
+    for (auto term : terms) {
+        delete term;
+    }
     return *this;
 }
 
 GeneralQuantumOperator& GeneralQuantumOperator::operator*=(
     const PauliOperator& target) {
-    auto this_copy = this->copy();
-    ITYPE i;
-    auto terms = this_copy->get_terms();
-
-    // initialize (*this) operator to empty.
-    for (auto& term : _operator_list) {
-        delete term;
-    }
+    // target may be a term of *this, so keep the old terms alive until the end.
+    auto terms = _operator_list;
     _operator_list.clear();
+    ITYPE i;
 
     // #pragma omp parallel for
     for (i = 0; i < terms.size(); i++) {
@@ -707,7 +699,9 @@ GeneralQuantumOperator& GeneralQuantumOperator::operator*=(
         PauliOperator product = (*pauli_operator) * (target);
         *this += product;
     }
-    delete this_copy;
+    for (auto term : terms) {
+        delete term;
+    }
     return *this;
 }
 

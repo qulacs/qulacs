@@ -142,6 +142,14 @@ class TestObservable:
         assert alias is op
         assert op.get_term(1).get_coef() == -6.0j
 
+    def test_inplace_multiply_by_self(self) -> None:
+        op = GeneralQuantumOperator(1)
+        op.add_operator(1.0, "Z 0")
+        op.add_operator(2.0, "X 0")
+        expected = (op * op).get_matrix().toarray()
+        op *= op
+        assert np.allclose(op.get_matrix().toarray(), expected)
+
     def test_inplace_operators_on_observable(self) -> None:
         obs = Observable(1)
         obs.add_operator(1.0, "Z 0")
