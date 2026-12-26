@@ -724,3 +724,24 @@ TEST(GeneralQuantumOperatorTest, SubtractSelf) {
         ASSERT_NEAR(std::abs(op.get_term(i)->get_coef()), 0., eps);
     }
 }
+
+TEST(GeneralQuantumOperatorTest, MultiplySelf) {
+    // (Z + 2X)^2 = 5I
+    GeneralQuantumOperator op(1);
+    op.add_operator(1., "Z 0");
+    op.add_operator(2., "X 0");
+    op *= op;
+    ComplexMatrix expected = 5. * ComplexMatrix::Identity(2, 2);
+    ASSERT_NEAR((op.get_matrix().toDense() - expected).norm(), 0., eps);
+}
+
+TEST(GeneralQuantumOperatorTest, MultiplyOwnTerm) {
+    // (Z + 2X)Z = I - 2iY
+    GeneralQuantumOperator op(1);
+    op.add_operator(1., "Z 0");
+    op.add_operator(2., "X 0");
+    op *= *op.get_term(0);
+    ComplexMatrix expected(2, 2);
+    expected << 1., -2., 2., 1.;
+    ASSERT_NEAR((op.get_matrix().toDense() - expected).norm(), 0., eps);
+}
