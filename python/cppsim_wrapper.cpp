@@ -624,6 +624,14 @@ PYBIND11_MODULE(qulacs_core, m) {
             },
             "Get state vector")
         .def(
+            "get_device_pointer",
+            [](const QuantumStateGpu& state) -> std::uintptr_t {
+                return reinterpret_cast<std::uintptr_t>(state.data());
+            },
+            "Get address of the state vector in device memory as int. It "
+            "points to 2**qubit_count complex128 values owned by this state, "
+            "and is valid only while this state is alive")
+        .def(
             "get_qubit_count",
             [](const QuantumStateGpu& state) -> UINT {
                 return (UINT)state.qubit_count;
