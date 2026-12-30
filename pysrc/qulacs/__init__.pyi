@@ -264,6 +264,18 @@ class DensityMatrix(QuantumStateBase):
         to string
         """
 
+    @typing.overload
+    def sampling_counts(self, sampling_count: int) -> list[int]:
+        """
+        Sampling measurement result counts (multinomial distribution)
+        """
+
+    @typing.overload
+    def sampling_counts(self, sampling_count: int, random_seed: int) -> list[int]:
+        """
+        Sampling measurement result counts (multinomial distribution)
+        """
+
 class GeneralQuantumOperator:
     @typing.overload
     def __add__(self, arg0: GeneralQuantumOperator) -> GeneralQuantumOperator: ...
@@ -1541,6 +1553,18 @@ class QuantumState(QuantumStateBase):
     def to_string(self) -> str:
         """
         to string
+        """
+
+    @typing.overload
+    def sampling_counts(self, sampling_count: int) -> list[int]:
+        """
+        Sampling measurement result counts (multinomial distribution)
+        """
+
+    @typing.overload
+    def sampling_counts(self, sampling_count: int, random_seed: int) -> list[int]:
+        """
+        Sampling measurement result counts (multinomial distribution)
         """
 
 class QuantumStateBase:

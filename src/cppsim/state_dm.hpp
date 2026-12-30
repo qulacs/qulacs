@@ -406,6 +406,57 @@ public:
         random.set_seed(random_seed);
         return this->sampling(sampling_count);
     }
+
+    /**
+     * Returns the measurement outcome counts for each computational basis state.
+     * @param[in] sampling_count number of shots to sample
+     * @return count for each computational basis state, length 2^qubit_count
+     */
+    virtual std::vector<ITYPE> sampling_counts(
+        unsigned long long sampling_count) override {
+        std::vector<ITYPE> counts(this->dim, 0);
+
+        double mass = 0.;
+        auto ptr = this->data_cpp();
+        for (UINT i = 0; i < this->dim; ++i) {
+            mass += abs(ptr[i * this->dim + i]);
+        }
+
+        // Sequential binomial decomposition of the multinomial distribution.
+
+        unsigned long long N_rem = sampling_count;
+        double mass_rem = mass;
+        std::binomial_distribution<unsigned long long> binom_dist;
+
+        for (UINT i = 0; i < this->dim - 1; ++i) {
+            if (N_rem == 0 || mass_rem <= 0.) {
+                break;
+            }
+            double ni = abs(ptr[i * this->dim + i]);
+            double q = ni / mass_rem;
+            if (q >= 1.) {
+                counts[i] = static_cast<ITYPE>(N_rem);
+                N_rem = 0;
+            } else if (q > 0.) {
+                binom_dist.param(typename std::binomial_distribution<
+                    unsigned long long>::param_type(N_rem, q));
+                unsigned long long m = binom_dist(random.mt_engine());
+                counts[i] = static_cast<ITYPE>(m);
+                N_rem -= m;
+            }
+            mass_rem -= ni;
+        }
+
+        counts[this->dim - 1] = static_cast<ITYPE>(N_rem);
+        return counts;
+    }
+
+    virtual std::vector<ITYPE> sampling_counts(
+        unsigned long long sampling_count, UINT random_seed) override {
+        random.set_seed(random_seed);
+        return this->sampling_counts(sampling_count);
+    }
+
     virtual std::string to_string() const override {
         std::stringstream os;
         ComplexMatrix eigen_state(this->dim, this->dim);
