@@ -406,6 +406,15 @@ PYBIND11_MODULE(qulacs_core, m) {
         .def("sampling", py::overload_cast<UINT, UINT>(&QuantumState::sampling),
             "Sampling measurement results", py::arg("sampling_count"),
             py::arg("random_seed"))
+        .def("sampling_counts",
+            py::overload_cast<unsigned long long>(&QuantumState::sampling_counts),
+            "Sampling measurement result counts (multinomial)",
+            py::arg("sampling_count"))
+        .def("sampling_counts",
+            py::overload_cast<unsigned long long, UINT>(&QuantumState::sampling_counts),
+            "Sampling measurement result counts (multinomial)",
+            py::arg("sampling_count"),
+            py::arg("random_seed"))
         .def(
             "get_vector",
             [](const QuantumState& state) -> Eigen::VectorXcd {
@@ -509,6 +518,15 @@ PYBIND11_MODULE(qulacs_core, m) {
         .def("sampling",
             py::overload_cast<UINT, UINT>(&DensityMatrix::sampling),
             "Sampling measurement results", py::arg("sampling_count"),
+            py::arg("random_seed"))
+        .def("sampling_counts",
+            py::overload_cast<unsigned long long>(&DensityMatrix::sampling_counts),
+            "Sampling measurement result counts (multinomial)",
+            py::arg("sampling_count"))
+        .def("sampling_counts",
+            py::overload_cast<unsigned long long, UINT>(&DensityMatrix::sampling_counts),
+            "Sampling measurement result counts (multinomial)",
+            py::arg("sampling_count"),
             py::arg("random_seed"))
         .def(
             "get_matrix",

@@ -72,6 +72,7 @@ public:
      * @param seed シード値
      */
     void set_seed(uint64_t seed) { mt.seed(seed); }
+    std::mt19937_64& mt_engine() { return mt; }
     /**
      * \~japanese-en \f$[0,1)\f$の一様分布から乱数を生成する
      *

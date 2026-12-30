@@ -69,6 +69,81 @@ TEST(StateTest, SamplingSuperpositionState) {
     }
 }
 
+TEST(StateTest, SamplingCountsComputationalBasis) {
+    const UINT n = 10;
+    const unsigned long long nshot = 1000000;
+    QuantumState state(n);
+    state.set_computational_basis(100);
+    auto counts = state.sampling_counts(nshot);
+    ASSERT_EQ(counts.size(), state.dim);
+    unsigned long long total = 0;
+    for (ITYPE i = 0; i < state.dim; ++i) {
+        total += counts[i];
+        if (i == 100) {
+            ASSERT_EQ(counts[i], nshot);
+        } else {
+            ASSERT_EQ(counts[i], 0);
+        }
+    }
+    ASSERT_EQ(total, nshot);
+}
+
+TEST(StateTest, SamplingCountsSuperpositionState) {
+    const UINT n = 10;
+    const unsigned long long nshot = 100000;
+    QuantumState state(n);
+    state.set_computational_basis(0);
+    for (ITYPE i = 1; i <= 4; ++i) {
+        QuantumState tmp_state(n);
+        tmp_state.set_computational_basis(i);
+        state.add_state_with_coef_single_thread(1ULL << i, &tmp_state);
+    }
+    state.normalize_single_thread(state.get_squared_norm_single_thread());
+    auto counts = state.sampling_counts(nshot);
+    ASSERT_EQ(counts.size(), state.dim);
+    unsigned long long total = 0;
+    for (ITYPE i = 0; i < state.dim; ++i) {
+        total += counts[i];
+        if (i <= 4) {
+            ASSERT_GT(counts[i], 0ULL);
+        } else {
+            ASSERT_EQ(counts[i], 0ULL);
+        }
+    }
+    ASSERT_EQ(total, nshot);
+}
+
+TEST(StateTest, SamplingCountsLargeShotCount) {
+    const UINT n = 10;
+    const unsigned long long nshot = 1000000000000ULL;  // 10^12 shots
+    QuantumState state(n);
+    state.set_computational_basis(0);
+    auto counts = state.sampling_counts(nshot);
+    ASSERT_EQ(counts.size(), state.dim);
+    unsigned long long total = 0;
+    for (ITYPE i = 0; i < state.dim; ++i) {
+        total += counts[i];
+    }
+    ASSERT_EQ(total, nshot);
+    // State |0> means all shots land on basis state 0
+    ASSERT_EQ(counts[0], nshot);
+    for (ITYPE i = 1; i < state.dim; ++i) {
+        ASSERT_EQ(counts[i], 0);
+    }
+}
+
+TEST(StateTest, SamplingCountsWithSeedReproducible) {
+    const UINT n = 5;
+    const unsigned long long nshot = 10000;
+    QuantumState state1(n);
+    QuantumState state2(n);
+    state1.set_Haar_random_state();
+    state2.load(&state1);
+    auto counts1 = state1.sampling_counts(nshot, 42);
+    auto counts2 = state2.sampling_counts(nshot, 42);
+    ASSERT_EQ(counts1, counts2);
+}
+
 TEST(StateTest, SetState) {
     const UINT n = 10;
     QuantumState state(n);
